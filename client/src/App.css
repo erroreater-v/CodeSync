@@ -1,0 +1,1035 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Sora:wght@500;600;700&display=swap");
+
+/* ==========================================================
+   CodeSync: design tokens
+   Ink-blue surfaces, one indigo accent for actions,
+   one teal for "live" things (presence, connection, sync).
+   ========================================================== */
+
+:root {
+    --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-display: "Sora", "Inter", system-ui, sans-serif;
+    --font-code: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+    --bg: #080c18;
+    --bg-raised: #0d1324;
+    --panel: #111933;
+    --panel-2: #172041;
+    --border: #232e52;
+    --border-soft: #1a2342;
+
+    --text: #e8ecfb;
+    --text-dim: #aab3d4;
+    --muted: #7783ad;
+
+    --accent: #7c85ff;
+    --accent-strong: #646dfa;
+    --accent-soft: #7c85ff26;
+
+    --live: #2dd4bf;
+    --live-soft: #2dd4bf22;
+    --danger: #ff7a8a;
+    --danger-soft: #ff7a8a1f;
+
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 20px;
+
+    --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+    font-family: var(--font-body);
+    color: var(--text);
+    background: var(--bg);
+    color-scheme: dark;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    display: block;
+    min-width: 320px;
+    min-height: 100vh;
+    background:
+        radial-gradient(900px 500px at 12% -10%, #7c85ff1f, transparent 60%),
+        radial-gradient(700px 450px at 100% 0%, #2dd4bf14, transparent 55%),
+        var(--bg);
+    background-attachment: fixed;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+    max-width: none;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    text-align: left;
+}
+
+h1, h2, h3, p {
+    margin: 0;
+}
+
+/* Explicit colours so a default index.css (Vite template) can never make text dark */
+body,
+h1,
+h2,
+h3,
+.brand h1,
+.workspace-header h2,
+.join-card h2 {
+    color: var(--text);
+}
+
+.workspace-header p {
+    color: var(--muted);
+}
+
+button, input {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+    transition:
+        background 0.2s var(--ease),
+        border-color 0.2s var(--ease),
+        transform 0.15s var(--ease),
+        box-shadow 0.2s var(--ease);
+}
+
+button:active:not(:disabled) {
+    transform: translateY(1px) scale(0.99);
+}
+
+button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+::selection {
+    background: #7c85ff55;
+}
+
+/* Scrollbars */
+
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+}
+
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 8px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #34416d;
+}
+
+/* ==========================================================
+   NAVBAR
+   ========================================================== */
+
+.navbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    height: 68px;
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border-soft);
+    background: #0a1020cc;
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.brand h1 {
+    font-family: var(--font-display);
+    font-size: 21px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+}
+
+.logo {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), #4fd8e6);
+    color: #070b17;
+    font-family: var(--font-code);
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: -0.05em;
+    box-shadow: 0 6px 20px #7c85ff40;
+}
+
+.navbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.connection-status {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 6px 12px 6px 10px;
+    border: 1px solid var(--border-soft);
+    border-radius: 999px;
+    background: var(--bg-raised);
+    color: var(--text-dim);
+    font-size: 13px;
+}
+
+.status-dot {
+    position: relative;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.online {
+    background: var(--live);
+}
+
+/* The one piece of ambient motion: a pulse that says "you are live". */
+.online::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--live);
+    animation: pulse 2.2s ease-out infinite;
+}
+
+.offline {
+    background: var(--danger);
+}
+
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+        opacity: 0.7;
+    }
+    100% {
+        transform: scale(3.2);
+        opacity: 0;
+    }
+}
+
+/* ==========================================================
+   JOIN PAGE
+   ========================================================== */
+
+.join-page {
+    min-height: calc(100vh - 68px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 24px;
+}
+
+.join-card {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    padding: 40px 36px 36px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background:
+        linear-gradient(180deg, #1a2347 0%, var(--panel) 38%);
+    box-shadow:
+        0 1px 0 #ffffff0d inset,
+        0 30px 80px -20px #000000a0,
+        0 0 90px -30px #7c85ff66;
+}
+
+.join-icon {
+    width: 58px;
+    height: 58px;
+    margin-bottom: 26px;
+    border-radius: 16px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, var(--accent), #4fd8e6);
+    color: #070b17;
+    font-family: var(--font-code);
+    font-size: 21px;
+    font-weight: 500;
+    letter-spacing: -0.05em;
+    box-shadow: 0 12px 30px -8px #7c85ffaa;
+}
+
+.join-card h2 {
+    font-family: var(--font-display);
+    font-size: 27px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    margin-bottom: 10px;
+}
+
+.join-card p {
+    color: var(--text-dim);
+    font-size: 14.5px;
+    line-height: 1.6;
+    margin-bottom: 30px;
+}
+
+.join-card label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--text-dim);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    transition:
+        border-color 0.2s var(--ease),
+        box-shadow 0.2s var(--ease),
+        background 0.2s var(--ease);
+}
+
+input::placeholder {
+    color: #55618a;
+}
+
+input:hover {
+    border-color: #2f3c68;
+}
+
+input:focus-visible {
+    border-color: var(--accent);
+    background: #0a1020;
+    box-shadow: 0 0 0 4px var(--accent-soft);
+    outline: none;
+}
+
+.join-card input {
+    margin-bottom: 20px;
+}
+
+/* ==========================================================
+   BUTTONS
+   ========================================================== */
+
+.primary-btn,
+.send-btn {
+    border: none;
+    border-radius: 10px;
+    padding: 12px 18px;
+    background: linear-gradient(180deg, #8b93ff, var(--accent-strong));
+    color: #ffffff;
+    font-weight: 600;
+    box-shadow:
+        0 1px 0 #ffffff40 inset,
+        0 8px 20px -8px #646dfa99;
+}
+
+.primary-btn {
+    width: 100%;
+    padding: 13px 18px;
+    font-size: 15px;
+}
+
+.primary-btn:hover:not(:disabled),
+.send-btn:hover:not(:disabled) {
+    background: linear-gradient(180deg, #9ba2ff, #7079ff);
+    box-shadow:
+        0 1px 0 #ffffff50 inset,
+        0 12px 26px -8px #7c85ffcc;
+}
+
+.leave-btn {
+    padding: 9px 15px;
+    border: 1px solid #ff7a8a40;
+    border-radius: 9px;
+    background: var(--danger-soft);
+    color: var(--danger);
+    font-size: 13.5px;
+    font-weight: 500;
+}
+
+.leave-btn:hover:not(:disabled) {
+    background: #ff7a8a33;
+    border-color: #ff7a8a80;
+}
+
+/* ==========================================================
+   WORKSPACE
+   ========================================================== */
+
+.workspace {
+    max-width: 1800px;
+    margin: auto;
+    padding: 24px 28px 28px;
+}
+
+.workspace-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.workspace-header h2 {
+    font-family: var(--font-display);
+    font-size: 21px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+}
+
+.workspace-header p {
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.users-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border: 1px solid #2dd4bf33;
+    border-radius: 999px;
+    background: var(--live-soft);
+    color: var(--live);
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.users-count::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--live);
+}
+
+.workspace-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(300px, 3fr);
+    gap: 18px;
+    height: max(550px, calc(100vh - 190px));
+}
+
+.editor-panel,
+.users-panel,
+.chat-panel {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-md);
+    background: var(--panel);
+    box-shadow: 0 20px 50px -30px #000000cc;
+}
+
+.editor-panel {
+    display: flex;
+    flex-direction: column;
+}
+
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border-soft);
+    background: var(--bg-raised);
+    color: var(--text-dim);
+    font-size: 13.5px;
+    font-weight: 500;
+}
+
+/* The filename is code, so it gets the code face. */
+.editor-panel .panel-header span:first-child {
+    font-family: var(--font-code);
+    font-size: 13px;
+    color: var(--text);
+}
+
+.language-tag {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: #b3b9ff;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.editor-container {
+    flex: 1;
+    min-height: 0;
+    background: #1e1e1e;
+}
+
+/* ==========================================================
+   SIDEBAR
+   ========================================================== */
+
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    gap: 18px;
+}
+
+.users-panel {
+    flex-shrink: 0;
+}
+
+.users-list {
+    max-height: 176px;
+    overflow-y: auto;
+    padding: 8px 12px;
+}
+
+.user-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 6px;
+    border-radius: 10px;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+    transition: background 0.2s var(--ease);
+}
+
+.user-item:hover {
+    background: var(--panel-2);
+}
+
+/* Every collaborator gets a colour, so people are easy to tell apart. */
+.avatar {
+    --hue: #7c85ff;
+    position: relative;
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: color-mix(in srgb, var(--hue) 22%, var(--bg));
+    color: color-mix(in srgb, var(--hue) 55%, white);
+    box-shadow: 0 0 0 2px var(--hue);
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.user-item:nth-child(5n + 2) .avatar { --hue: #2dd4bf; }
+.user-item:nth-child(5n + 3) .avatar { --hue: #f59e6b; }
+.user-item:nth-child(5n + 4) .avatar { --hue: #e879b9; }
+.user-item:nth-child(5n + 5) .avatar { --hue: #a3d65c; }
+
+.you-tag {
+    margin-left: auto;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--panel-2);
+    color: var(--text-dim);
+    font-size: 11.5px;
+    font-weight: 500;
+}
+
+/* ==========================================================
+   ROOM CHAT
+   ========================================================== */
+
+.chat-panel {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.messages-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 16px;
+    scroll-behavior: smooth;
+}
+
+.empty-chat {
+    margin-top: 28px;
+    color: var(--muted);
+    font-size: 13.5px;
+    text-align: center;
+}
+
+.chat-message {
+    margin-bottom: 16px;
+    animation: message-in 0.25s var(--ease);
+}
+
+@keyframes message-in {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.message-author {
+    display: block;
+    margin-bottom: 5px;
+    padding-left: 2px;
+    color: #aab1ff;
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+.message-bubble {
+    display: inline-block;
+    max-width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--border-soft);
+    border-radius: 4px 14px 14px 14px;
+    background: var(--panel-2);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.chat-input {
+    display: flex;
+    gap: 8px;
+    padding: 12px;
+    border-top: 1px solid var(--border-soft);
+    background: var(--bg-raised);
+}
+
+.chat-input input {
+    min-width: 0;
+    flex: 1;
+    font-size: 13.5px;
+    border-radius: 999px;
+    padding: 11px 16px;
+}
+
+.send-btn {
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-size: 13.5px;
+}
+
+/* ==========================================================
+   RESPONSIVE
+   ========================================================== */
+
+@media (max-width: 850px) {
+    .workspace {
+        padding: 16px;
+    }
+
+    .workspace-grid {
+        grid-template-columns: 1fr;
+        height: auto;
+    }
+
+    .editor-panel {
+        height: 500px;
+    }
+
+    .sidebar {
+        min-height: 450px;
+    }
+
+    .chat-panel {
+        height: 400px;
+        flex: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .navbar {
+        padding: 0 14px;
+    }
+
+    .navbar-actions {
+        gap: 10px;
+    }
+
+    .brand h1 {
+        font-size: 18px;
+    }
+
+    .logo {
+        width: 32px;
+        height: 32px;
+    }
+
+    .connection-status {
+        padding: 5px 10px 5px 8px;
+        font-size: 11.5px;
+    }
+
+    .join-card {
+        padding: 28px 22px;
+    }
+
+    .leave-btn {
+        padding: 8px 10px;
+        font-size: 12px;
+    }
+
+    .workspace-header h2 {
+        font-size: 18px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+
+/* ==========================================================
+   GLOSS LAYER
+   Frosted glass panels, light catching the top edge,
+   and shiny "jelly" buttons. Loaded last so it overrides above.
+   ========================================================== */
+
+:root {
+    --glass: linear-gradient(145deg, #ffffff1c 0%, #ffffff08 55%, #ffffff0f 100%);
+    --glass-border: #ffffff26;
+    --glass-shine: inset 0 1px 0 #ffffff59, inset 0 -1px 0 #00000040;
+}
+
+/* Colourful light sources behind the glass, so the blur has something to catch */
+body {
+    background:
+        radial-gradient(1000px 600px at 8% -5%, #6f78ff40, transparent 60%),
+        radial-gradient(800px 560px at 100% 10%, #19e6d033, transparent 60%),
+        radial-gradient(900px 700px at 50% 120%, #c35bff2e, transparent 60%),
+        #060917;
+    background-attachment: fixed;
+}
+
+#root {
+    position: relative;
+    z-index: 1;
+}
+
+body::before,
+body::after {
+    content: "";
+    position: fixed;
+    z-index: 0;
+    border-radius: 50%;
+    filter: blur(90px);
+    pointer-events: none;
+}
+
+body::before {
+    width: 420px;
+    height: 420px;
+    top: 18%;
+    left: -120px;
+    background: #6b74ff55;
+}
+
+body::after {
+    width: 380px;
+    height: 380px;
+    right: -100px;
+    bottom: 6%;
+    background: #19e6d040;
+}
+
+/* ---------- Glass surfaces ---------- */
+
+.navbar {
+    background: linear-gradient(180deg, #ffffff17, #ffffff08);
+    border-bottom: 1px solid var(--glass-border);
+    box-shadow: inset 0 -1px 0 #00000040, 0 10px 40px -20px #000000;
+    backdrop-filter: blur(22px) saturate(170%);
+    -webkit-backdrop-filter: blur(22px) saturate(170%);
+}
+
+.join-card,
+.editor-panel,
+.users-panel,
+.chat-panel {
+    position: relative;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    box-shadow:
+        var(--glass-shine),
+        0 30px 70px -30px #000000d0;
+    backdrop-filter: blur(22px) saturate(170%);
+    -webkit-backdrop-filter: blur(22px) saturate(170%);
+}
+
+.join-card {
+    border-radius: 24px;
+    box-shadow:
+        var(--glass-shine),
+        0 40px 90px -30px #000000e0,
+        0 0 110px -35px #7c85ffaa;
+}
+
+/* The glossy highlight: a curved sheen across the top of every glass surface */
+.join-card::before,
+.users-panel::before,
+.chat-panel::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 46%;
+    border-radius: inherit;
+    background: linear-gradient(180deg, #ffffff1f 0%, #ffffff00 100%);
+    pointer-events: none;
+}
+
+.join-card > *,
+.users-panel > *,
+.chat-panel > * {
+    position: relative;
+}
+
+.panel-header {
+    background: linear-gradient(180deg, #ffffff12, #ffffff04);
+    border-bottom: 1px solid #ffffff1a;
+    color: #dfe5ff;
+}
+
+.editor-panel .panel-header {
+    background: linear-gradient(180deg, #ffffff17, #ffffff06);
+}
+
+/* ---------- Logo tiles: glossy app-icon look ---------- */
+
+.logo,
+.join-icon {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(145deg, #a9b0ff 0%, #6c75ff 45%, #2fd6e6 100%);
+    color: #ffffff;
+    text-shadow: 0 1px 2px #00000055;
+    box-shadow:
+        inset 0 1px 0 #ffffffb3,
+        inset 0 -6px 12px #00000030,
+        0 10px 26px -6px #6c75ffcc;
+}
+
+.logo::before,
+.join-icon::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 48% 0;
+    background: linear-gradient(180deg, #ffffff80, #ffffff12);
+    border-radius: inherit;
+}
+
+.logo,
+.join-icon {
+    isolation: isolate;
+}
+
+/* ---------- Inputs: sunken glass ---------- */
+
+input {
+    background: #05081a8c;
+    border: 1px solid #ffffff1f;
+    box-shadow: inset 0 2px 6px #00000066, 0 1px 0 #ffffff12;
+}
+
+input:hover {
+    border-color: #ffffff3d;
+}
+
+input:focus-visible {
+    background: #070b20b0;
+    border-color: #9aa2ff;
+    box-shadow:
+        inset 0 2px 6px #00000066,
+        0 0 0 4px #7c85ff33,
+        0 0 24px -4px #7c85ff99;
+}
+
+/* ---------- Buttons: shiny jelly ---------- */
+
+.primary-btn,
+.send-btn {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid #ffffff40;
+    background:
+        linear-gradient(180deg, #ffffff59 0%, #ffffff0d 49%, #00000000 50%, #ffffff12 100%),
+        linear-gradient(180deg, #7f88ff, #4650e6);
+    text-shadow: 0 1px 2px #1a1f7a99;
+    box-shadow:
+        inset 0 1px 0 #ffffffa6,
+        inset 0 -2px 6px #1c23a066,
+        0 12px 28px -10px #6c75ffe6;
+}
+
+/* A bright band that sweeps across on hover */
+.primary-btn::after,
+.send-btn::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -80%;
+    width: 50%;
+    height: 100%;
+    background: linear-gradient(100deg, transparent, #ffffff59, transparent);
+    transform: skewX(-20deg);
+    transition: left 0.6s var(--ease);
+    pointer-events: none;
+}
+
+.primary-btn:hover:not(:disabled)::after,
+.send-btn:hover:not(:disabled)::after {
+    left: 130%;
+}
+
+.primary-btn:hover:not(:disabled),
+.send-btn:hover:not(:disabled) {
+    background:
+        linear-gradient(180deg, #ffffff6b 0%, #ffffff12 49%, #00000000 50%, #ffffff17 100%),
+        linear-gradient(180deg, #8f97ff, #5059f0);
+    box-shadow:
+        inset 0 1px 0 #ffffffb8,
+        inset 0 -2px 6px #1c23a066,
+        0 16px 34px -10px #7c85fff2;
+}
+
+.leave-btn {
+    background:
+        linear-gradient(180deg, #ffffff26, #ffffff05 50%, #00000000 51%),
+        #ff5c7433;
+    border: 1px solid #ff8a9c66;
+    box-shadow: inset 0 1px 0 #ffffff40, 0 8px 22px -10px #ff5c74cc;
+    backdrop-filter: blur(10px);
+}
+
+.leave-btn:hover:not(:disabled) {
+    background:
+        linear-gradient(180deg, #ffffff33, #ffffff0a 50%, #00000000 51%),
+        #ff5c7455;
+}
+
+/* ---------- Status pills ---------- */
+
+.connection-status,
+.users-count {
+    background: linear-gradient(180deg, #ffffff1f, #ffffff08);
+    border: 1px solid #ffffff2b;
+    box-shadow: inset 0 1px 0 #ffffff40;
+    backdrop-filter: blur(12px);
+}
+
+.users-count {
+    color: #6ff5e3;
+    border-color: #2dd4bf55;
+    background: linear-gradient(180deg, #2dd4bf33, #2dd4bf0f);
+}
+
+.language-tag {
+    background: linear-gradient(180deg, #ffffff26, #7c85ff33);
+    border: 1px solid #ffffff2b;
+    box-shadow: inset 0 1px 0 #ffffff40;
+    color: #e0e4ff;
+}
+
+/* ---------- Users and chat ---------- */
+
+.user-item:hover {
+    background: linear-gradient(180deg, #ffffff17, #ffffff08);
+}
+
+/* Avatars become little glass orbs */
+.avatar {
+    background:
+        radial-gradient(circle at 30% 25%, #ffffffa0 0%, #ffffff00 45%),
+        color-mix(in srgb, var(--hue) 60%, #0a0f26);
+    color: #ffffff;
+    text-shadow: 0 1px 2px #00000066;
+    box-shadow:
+        0 0 0 2px color-mix(in srgb, var(--hue) 70%, white),
+        inset 0 -4px 8px #00000040,
+        0 6px 16px -4px var(--hue);
+}
+
+.you-tag {
+    background: linear-gradient(180deg, #ffffff26, #ffffff0a);
+    border: 1px solid #ffffff26;
+    color: #e6eaff;
+}
+
+.message-bubble {
+    background: linear-gradient(160deg, #ffffff22, #ffffff0a);
+    border: 1px solid #ffffff22;
+    box-shadow: inset 0 1px 0 #ffffff33, 0 8px 20px -12px #000000;
+    backdrop-filter: blur(10px);
+}
+
+.message-author {
+    color: #b9bfff;
+}
+
+.chat-input {
+    background: linear-gradient(180deg, #ffffff0d, #ffffff03);
+    border-top: 1px solid #ffffff1a;
+}
+
+.editor-container {
+    border-top: 1px solid #ffffff14;
+}
+
+/* Soft glow around the live dot */
+.online {
+    box-shadow: 0 0 10px 1px #2dd4bf;
+}

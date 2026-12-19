@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CodeSync</title>
+</head>
+<body>
+
+    <h1>Welcome to CodeSync</h1>
+
+
+
+    <input id="roomId" placeholder="Enter Room ID">
+    <button onclick="joinRoom()">Join Room</button>
+
+    <h3 id="roomStatus">Not connected to any room</h3>
+
+ 
+    <input id="username" placeholder="Enter username">
+    <input id="message" placeholder="Enter Message">
+    <button style="background-color: aquamarine;"  onclick="sendMessage()">send</button>
+    <br>
+    
+    <ul id="messages"></ul>
+<br>
+
+<!--usercount-->
+
+<h3 id="userCount">Online Users (0)</h3>
+
+<ul id="users"></ul>
+
+
+<h2>Collaborative Code Editor</h2>
+
+<textarea
+    id="codeEditor"
+    rows="20"
+    cols="80"
+    placeholder="Start writing your code..."
+></textarea>
+
+
+
+
+
+    
+    <script src="/socket.io/socket.io.js"></script>
+
+
+<!--script-->
+    <script>
+        const socket = io();
+       
+
+        const editor = document.getElementById("codeEditor");
+
+let timer;
+
+editor.addEventListener("input", () => {
+
+    clearTimeout(timer);
+
+    timer = setTimeout(() => {
+
+        socket.emit("code-change", editor.value);
+
+    }, 2000);
+
+});
+
+
+
+
+    function joinRoom() {
+        const roomId = document.getElementById("roomId").value.trim();
+        const username = document.getElementById("username").value.trim();
+
+        if (!roomId || !username) return;
+        clearTimeout(timer);
+        socket.emit("join-room", {
+            roomId: roomId,
+            username: username
+        });
+    }
+
+
+    function sendMessage() {
+        const input = document.getElementById("message");
+        const username = document.getElementById("username");
+
+        if (!input.value.trim() || !username.value.trim()) {
+            return;
+        }
+
+        const data = {
+            username: username.value,
+            message: input.value
+        };
+
+        socket.emit("message", data);
+
+        input.value = "";
+    }
+
+
+    socket.on("room-users", (users) => {
+        const userList = document.getElementById("users");
+        
+        userList.replaceChildren();
+        
+        document.getElementById("userCount").textContent =
+            `Online Users (${users.length})`;
+       
+        for (const user of users) {
+            const li = document.createElement("li");
+
+            li.textContent = user.username;
+
+            userList.appendChild(li);
+    }
+
+    });
+    socket.on("disconnect", () => {
+    clearTimeout(timer);
+});
+
+    socket.on("code-change",(code)=>{
+        const element=document.getElementById("codeEditor");
+            element.value=code;}
+        );
+
+    
+
+
+    socket.on("message", (msg) => {
+        const li = document.createElement("li");
+        li.textContent =` ${msg.username}:  
+        ${msg.message} `;
+        document.getElementById("messages").appendChild(li);
+    });
+
+
+    socket.on("room-joined", (roomId) => {
+        document.getElementById("roomStatus").textContent =
+            `Joined Room: ${roomId}`;
+
+        document.getElementById("messages").replaceChildren();
+    });
+    </script>
+
+</body>
+</html>
