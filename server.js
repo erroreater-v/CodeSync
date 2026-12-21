@@ -3,6 +3,13 @@ import express from "express";
 import { createServer } from "node:http";
 import { Server } from "socket.io";
 import mongoose from "mongoose";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const clientDistPath = path.join(__dirname, "client", "dist");
 
 import Room from "./models/Room.js";
 import Message from "./models/Message.js";
@@ -16,7 +23,16 @@ const PORT = process.env.PORT || 3000;
 const io = new Server(server);
 
 // Serve static frontend files from ./public
-app.use(express.static("public"));
+if (fs.existsSync(clientDistPath)) {
+    app.use(express.static(clientDistPath));
+
+    app.use((req, res, next) => {
+        if (req.method !== "GET" || req.path.startsWith("/socket.io")) {
+            return next();
+        }
+        res.sendFile(path.join(clientDistPath, "index.html"));
+    });
+}
 
 // Persist the latest code for a room in MongoDB
 async function saveCodeToDB(roomId, code) {
