@@ -8,16 +8,25 @@ import Otp from "../models/Otp.js";//Temporarily store OTP hashes
 
 const router = express.Router();
 
-function getTransporter() {
-  
-
-    return nodemailer.createTransport({
-        service: "gmail",
-        auth: {
-            user: process.env.EMAIL_USER?.trim(),
-            pass: process.env.EMAIL_PASS?.replace(/\s+/g, "")
-        }
+async function sendOtpEmail(to, otp) {
+    const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+        method: "POST",
+        headers: {
+            "api-key": process.env.BREVO_API_KEY?.trim(),
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            sender: { name: "CodeSync", email: process.env.EMAIL_USER?.trim() },
+            to: [{ email: to }],
+            subject: "Your CodeSync verification code",
+            textContent: `Your CodeSync OTP is ${otp}. It expires in 5 minutes.`
+        }),
+        signal: AbortSignal.timeout(10_000)
     });
+
+    if (!response.ok) {
+        throw new Error(`Brevo ${response.status}: ${await response.text()}`);
+    }
 }
 function signToken(user) {
     return jwt.sign(
@@ -49,12 +58,7 @@ router.post("/send-otp", async (req, res) => {
         await Otp.deleteMany({ email });
         await Otp.create({ email, otpHash });
 
-      await getTransporter().sendMail({
-            from: `"CodeSync" <${process.env.EMAIL_USER}>`,
-            to: email,
-            subject: "Your CodeSync verification code",
-            text: `Your CodeSync OTP is ${otp}. It expires in 5 minutes.`
-        });
+        await sendOtpEmail(email, otp);
 
         res.json({ message: "OTP sent to your email." });
     } catch (error) {
